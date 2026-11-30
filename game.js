@@ -1,35 +1,51 @@
 function drawGameScreen(){
-    if(player.menu == false){
-        playerMovement(player);
-        enemyTracker.simulateAll();
-        player.rotation = getAngle(player,mouse);
-        if(mouse.down || keysDown.has(' ')){
-            player.fireShot();
+    gameOn = isBrowserFullscreen();
+    if(gameOn == true){
+        if(player.menu == false){
+            playerMovement(player);
+            enemyTracker.simulateAll();
+            player.rotation = getAngle(player,mouse);
+            if(mouse.down || keysDown.has(' ')){
+                player.fireShot();
+            }
+            bulletTracker.simulateAll();
         }
-        bulletTracker.simulateAll();
-    }
     
     // Canvas.ctx.fillText(bulletTracker.bullets,200,200)
     
-    bulletTracker.drawAll();
-    enemyTracker.drawAll();
-    player.move();
-    player.draw();
+        bulletTracker.drawAll();
+        enemyTracker.drawAll();
+        player.move();
+        player.draw();
+    }
     drawUI();
 }
 
+var menu = null;
+
+function startMenu(){
+    menu = setInterval(function(){
+        Canvas.clear();
+        drawUI();
+    },16.6);
+}
+
+
 async function start(){
     // rogueLikeManager.spawnUpgrades();
+    clearInterval(menu);
     setInterval(function(){
         Canvas.clear();
-        if(rogueLikeManager.shop == true){
-            rogueLikeManager.draw();
+        if(gameOn){
+            if(rogueLikeManager.shop == true){
+                rogueLikeManager.draw();
+            }
+            warningTracker.drawAll();
         }
-        warningTracker.drawAll();
         drawGameScreen();
     },16.6);
     setInterval(function(){
-        if(rogueLikeManager.shop == false && player.menu == false){
+        if(rogueLikeManager.shop == false && player.menu == false && gameOn){
             waveTracker.spawnWave();
         }
     },100);
