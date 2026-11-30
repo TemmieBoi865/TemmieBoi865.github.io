@@ -1,16 +1,27 @@
 function drawUI(){
-    Canvas.ctx.font = '25px Georgia';
-    Canvas.ctx.fillStyle = 'rgb(200,200,200)';
-    Canvas.ctx.fillRect(0,0,200,75);
-    Canvas.ctx.stroke = 'black';
-    Canvas.ctx.lineWidth = 3;
-    Canvas.ctx.strokeRect(0,0,200,75);
-    Canvas.ctx.fillStyle = 'black';
-    Canvas.ctx.fillText("Health: " + player.health, 25,37.5);
-    Canvas.ctx.fillText("Cash: " + player.money, 25,62.5);
-    // Canvas.ctx.fillText(waveTracker.waves, 200,200);
+    if(gameOn == true){
+        Canvas.ctx.font = '25px Georgia';
+        Canvas.ctx.fillStyle = 'rgb(200,200,200)';
+        Canvas.ctx.fillRect(0,0,200,75);
+        Canvas.ctx.stroke = 'black';
+        Canvas.ctx.lineWidth = 3;
+        Canvas.ctx.strokeRect(0,0,200,75);
+        Canvas.ctx.fillStyle = 'black';
+        Canvas.ctx.fillText("Health: " + player.health, 25,37.5);
+        Canvas.ctx.fillText("Cash: " + player.money, 25,62.5);
+        // Canvas.ctx.fillText(waveTracker.waves, 200,200);
+    }else{
+        
+    }
+    
 
-    if(player.menu == true){
+    if(isBrowserFullscreen() == false){
+        Canvas.ctx.font = '100px Georgia';
+        Canvas.ctx.fillStyle = 'black';
+        Canvas.ctx.fillText("Click To Go Fullscreen To Continue", 0,425);
+    }
+
+    if(player.menu == true && gameOn){
         Canvas.fillRect(800,450,1400,700,'rgb(100,100,100)');
         Canvas.fillText('Game',750,150,100,'#000000');
         Canvas.fillText('Player Stats',150,200,500,'#000000');
@@ -24,6 +35,10 @@ function drawUI(){
 function onClick(){
     if(rogueLikeManager.shop == true){
         rogueLikeManager.checkClick();
+    }
+    if(isBrowserFullscreen() == false){
+        console.log('fullscreen');
+        fullScreen();
     }
 }
 
@@ -534,6 +549,11 @@ class Wave{
             for(let i2 = 0; i2 < wave[2]; i2++){
                 await wait(wave[1])
                 for(let i1 = 3; i1 < wave.length; i1++){
+                    if(gameOn == false || player.menu == true){
+                        await wait(100);
+                        i1--;
+                        continue;
+                    }
                     if(typeof(wave[i1]) == 'number'){
                         await wait(wave[i1]);
                         continue;
@@ -555,19 +575,19 @@ class Wave{
             for(let i2 = 0; i2 < wave[2]; i2++){
                 await wait(wave[1])
                 for(let i1 = 3; i1 < wave.length; i1++){
+                    if(gameOn == false || player.menu == true){
+                        await wait(100);
+                        i1--;
+                        continue;
+                    }
                     if(typeof(wave[i1]) == 'number'){
                         await wait(wave[i1]);
                         continue;
                     }
-                    if(player.menu == true){
-                        i1++;
-                    }
                     if(rogueLikeManager.shop == true){
                         return;
                     }
-                    if(player.menu == false){
-                        wave[i1].spawn();
-                    }
+                    wave[i1].spawn();
                 }
             }
             // this.spawning = false;
@@ -964,25 +984,28 @@ const enemyTracker = new EnemyTracker();
 const player = new Player(new Position(800,450),new Size(50,50),10);
 const waveTracker = new WaveTracker();
 const rogueLikeManager = new RogueLikeManager();
-
+var gameOn = false;
 
 document.addEventListener('keydown',(event)=>{
     keysDown.add(event.key);
-    if(event.key == 'Escape'){
+    if(event.key == '0'){
+        start();
+    }
+    if(event.key == 'p' && gameOn){
         player.menu = !player.menu;
     }
-	if(event.key == 'e'){
+	if(event.key == 'e' && gameOn){
         if(rogueLikeManager.shop == true){
             rogueLikeManager.leaveShop();
         }
 	}
-    if(event.key == 'r'){
+    if(event.key == 'r' && gameOn){
         if(rogueLikeManager.shop == true && player.money >= 2){
             rogueLikeManager.spawnUpgrades();
             player.money -= 2;
         }
 	}
-    if(rogueLikeManager.shop == true){
+    if(rogueLikeManager.shop == true && gameOn){
         if(event.key == '1'){
             rogueLikeManager.buy(0);
         }
@@ -993,10 +1016,10 @@ document.addEventListener('keydown',(event)=>{
             rogueLikeManager.buy(2);
         }
     }
-    if(event.key == 'm'){
+    if(event.key == 'm' && gameOn){
         player.money += 10000;
     }
-    if(event.key == 'g'){
+    if(event.key == 'g' && gameOn){
         let e = enemyTracker.enemiesList.length
         for(let i = 0; i < e; i++){
             enemyTracker.enemiesList[0].delete();
@@ -1022,4 +1045,12 @@ document.addEventListener('mousedown',(event)=>{
 
 document.addEventListener('mouseup',(event)=>{
     mouse.down = false;
+});
+
+const fullscreenQuery = window.matchMedia('(display-mode: fullscreen)');
+
+const isBrowserFullscreen = () => fullscreenQuery.matches;
+
+fullscreenQuery.addEventListener('change', (e) => {
+  console.log(e.matches ? 'Browser fullscreen ON' : 'Browser fullscreen OFF');
 });
