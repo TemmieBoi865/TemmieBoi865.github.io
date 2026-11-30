@@ -75,6 +75,20 @@ class CanvasCreator{
     }
 }
 
+function fullScreen(){
+    var elem = document.documentElement;
+
+/* When the openFullscreen() function is executed, open the video in fullscreen.
+Note that we must include prefixes for different browsers, as they don't support the requestFullscreen method yet */
+    if(elem.requestFullscreen) {
+        elem.requestFullscreen();
+    } else if (elem.webkitRequestFullscreen) { /* Safari */
+        elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) { /* IE11 */
+        elem.msRequestFullscreen();
+    }
+}
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const Canvas = new CanvasCreator();
 // Canvas.ctx.imageSmoothingEnabled = true;
